@@ -1,0 +1,4 @@
+Model,Best Parameters,MAE Mean,RMSE Mean,RMSE Std,R2 Mean
+Random Forest,"{'min_samples_leaf': 1, 'max_samples': 0.5, 'max_features': 0.5, 'max_depth': 25}",8.991573127246905,15.676540534731751,0.7280813943869627,0.8399804622784502
+Decision Tree,"{'min_samples_split': 10, 'min_samples_leaf': 5, 'max_depth': 20}",11.300517325082392,19.548170483681567,0.6381311073836321,0.7513847953786783
+Linear Regression (Ridge),{'alpha': 10},15.032227837118551,21.89007634611442,0.5176227327103654,0.6882326559471029

@@ -1,0 +1,19 @@
+# Large trained model binaries (exceeds GitHub 100 MB single-file limit)
+*.joblib
+*.pkl
+*.h5
+*.pt
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Optional: uncomment if your team prefers regenerating split/cleaned CSVs locally
+# regression/dataset_cleaned1.csv
+# regression/X_train.csv
+# regression/X_test.csv
+# regression/y_train.csv
+# regression/y_test.csv
+# regression/groups_train.csv
+# regression/cleaning/dataset.csv.xlsx
+# regression/cleaning/ms1dataset_dup_removed.csv
