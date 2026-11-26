@@ -11,7 +11,7 @@ from sklearn.model_selection import (
     cross_validate,
 )
 from sklearn.pipeline import Pipeline
-
+from xgboost import XGBClassifier
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
@@ -59,8 +59,16 @@ if __name__ == "__main__":
     X_train, y_train, groups, cv = get_training_setup()
 
     # Random Forest baseline: default settings, no tuning
+        # evaluate_cv(
+    #     "Random Forest baseline",
+    #     RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1),
+    #     X_train, y_train, groups, cv,
+    # )
+
+    
+    # XGBoost baseline: default settings, no tuning
     evaluate_cv(
-        "Random Forest baseline",
-        RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1),
+        "XGBoost baseline",
+        XGBClassifier(random_state=RANDOM_STATE, eval_metric="logloss", n_jobs=-1),
         X_train, y_train, groups, cv,
     )
