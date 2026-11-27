@@ -1,11 +1,12 @@
 import sys
 import time
 from pathlib import Path
-
+from sklearn.linear_model import LogisticRegression
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import (
+    RandomizedSearchCV,
     StratifiedGroupKFold,
     cross_val_predict,
     cross_validate,
@@ -54,21 +55,107 @@ def evaluate_cv(name, model, X_train, y_train, groups, cv):
     print("Out-of-fold confusion matrix:")
     print(confusion_matrix(y_train, preds))
 
+def tune_model(name, model, param_dist, X_train, y_train, groups, cv, n_iter=15):
+    pipe = make_pipeline(model)
+    search = RandomizedSearchCV(
+        pipe,
+        param_distributions=param_dist,
+        n_iter=n_iter,
+        scoring="f1",
+        cv=cv,
+        random_state=RANDOM_STATE,
+        n_jobs=1,
+        refit=False,
+    )
+    start = time.time()
+    search.fit(X_train, y_train, groups=groups)
+    elapsed = time.time() - start
 
-if __name__ == "__main__":
-    X_train, y_train, groups, cv = get_training_setup()
+    print(f"\n===== {name} tuning =====")
+    print("Search space:", param_dist)
+    print("Optimized metric: F1")
+    print(f"Best CV F1: {search.best_score_:.4f}")
+    print("Best params:", search.best_params_)
+    print(f"Tuning time: {elapsed:.1f} s")
 
-    # Random Forest baseline: default settings, no tuning
-        # evaluate_cv(
-    #     "Random Forest baseline",
-    #     RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1),
-    #     X_train, y_train, groups, cv,
-    # )
+    return {k.replace("classifier__", ""): v for k, v in search.best_params_.items()}
 
-    
-    # XGBoost baseline: default settings, no tuning
+
+def run_xgboost(X_train, y_train, groups, cv):
+    space = {
+        "classifier__n_estimators": [100, 200, 300, 500],
+        "classifier__max_depth": [3, 5, 7, 9],
+        "classifier__learning_rate": [0.03, 0.05, 0.1, 0.2],
+        "classifier__subsample": [0.7, 0.85, 1.0],
+        "classifier__colsample_bytree": [0.7, 0.85, 1.0],
+        "classifier__min_child_weight": [1, 3, 5],
+    }
+
+    def new_xgb(**params):
+        return XGBClassifier(
+            random_state=RANDOM_STATE, eval_metric="logloss", n_jobs=-1, **params
+        )
+
+    best = tune_model("XGBoost", new_xgb(), space, X_train, y_train, groups, cv)
+    evaluate_cv("XGBoost tuned", new_xgb(**best), X_train, y_train, groups, cv)
+
+
+def run_random_forest(X_train, y_train, groups, cv):
+    space = {
+        "classifier__n_estimators": [100, 200, 300],
+        "classifier__max_depth": [10, 20, 30, None],
+        "classifier__min_samples_leaf": [1, 2, 5],
+        "classifier__max_features": ["sqrt", 0.3, 0.5],
+    }
+
+    def new_rf(**params):
+        return RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1, **params)
+
+    best = tune_model(
+        "Random Forest", new_rf(), space, X_train, y_train, groups, cv, n_iter=6
+    )
+    evaluate_cv("Random Forest tuned", new_rf(**best), X_train, y_train, groups, cv)
+
+def run_baselines(X_train, y_train, groups, cv):
+    evaluate_cv(
+        "Logistic Regression baseline",
+        LogisticRegression(max_iter=1000, random_state=RANDOM_STATE),
+        X_train, y_train, groups, cv,
+    )
+    evaluate_cv(
+        "Random Forest baseline",
+        RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1),
+        X_train, y_train, groups, cv,
+    )
     evaluate_cv(
         "XGBoost baseline",
         XGBClassifier(random_state=RANDOM_STATE, eval_metric="logloss", n_jobs=-1),
         X_train, y_train, groups, cv,
     )
+
+def run_logreg(X_train, y_train, groups, cv):
+    space = {
+        "classifier__C": [0.01, 0.1, 1, 10, 100],
+        "classifier__class_weight": [None, "balanced"],
+    }
+
+    def new_lr(**params):
+        return LogisticRegression(max_iter=1000, random_state=RANDOM_STATE, **params)
+
+    best = tune_model(
+        "Logistic Regression", new_lr(), space, X_train, y_train, groups, cv, n_iter=10
+    )
+    evaluate_cv("Logistic Regression tuned", new_lr(**best), X_train, y_train, groups, cv)
+
+if __name__ == "__main__":
+    which = sys.argv[1] if len(sys.argv) > 1 else "xgb"
+    X_train, y_train, groups, cv = get_training_setup()
+
+    if which == "xgb":
+        run_xgboost(X_train, y_train, groups, cv)
+    elif which == "rf":
+        run_random_forest(X_train, y_train, groups, cv)
+    elif which == "base":
+        run_baselines(X_train, y_train, groups, cv)
+    elif which == "lr":
+        run_logreg(X_train, y_train, groups, cv)
