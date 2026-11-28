@@ -1,9 +1,11 @@
 import sys
 import time
 from pathlib import Path
-from sklearn.linear_model import LogisticRegression
+
+import optuna
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import confusion_matrix
 from sklearn.model_selection import (
     RandomizedSearchCV,
@@ -13,6 +15,9 @@ from sklearn.model_selection import (
 )
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier
+
+optuna.logging.set_verbosity(optuna.logging.WARNING)
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
@@ -55,6 +60,7 @@ def evaluate_cv(name, model, X_train, y_train, groups, cv):
     print("Out-of-fold confusion matrix:")
     print(confusion_matrix(y_train, preds))
 
+
 def tune_model(name, model, param_dist, X_train, y_train, groups, cv, n_iter=15):
     pipe = make_pipeline(model)
     search = RandomizedSearchCV(
@@ -81,6 +87,36 @@ def tune_model(name, model, param_dist, X_train, y_train, groups, cv, n_iter=15)
     return {k.replace("classifier__", ""): v for k, v in search.best_params_.items()}
 
 
+def tune_model_optuna(name, model_fn, param_dist, X_train, y_train, groups, cv, n_trials=25):
+    def objective(trial):
+        params = {
+            k.replace("classifier__", ""): trial.suggest_categorical(k, v)
+            for k, v in param_dist.items()
+        }
+        pipe = make_pipeline(model_fn(**params))
+        scores = cross_validate(
+            pipe, X_train, y_train, groups=groups, cv=cv, scoring="f1", n_jobs=1
+        )
+        return scores["test_score"].mean()
+
+    study = optuna.create_study(
+        direction="maximize", sampler=optuna.samplers.TPESampler(seed=RANDOM_STATE)
+    )
+    start = time.time()
+    study.optimize(objective, n_trials=n_trials)
+    elapsed = time.time() - start
+
+    print(f"\n===== {name} tuning (Optuna) =====")
+    print("Search space:", param_dist)
+    print("Optimized metric: F1")
+    print(f"Trials: {n_trials}")
+    print(f"Best CV F1: {study.best_value:.4f}")
+    print("Best params:", study.best_params)
+    print(f"Tuning time: {elapsed:.1f} s")
+
+    return {k.replace("classifier__", ""): v for k, v in study.best_params.items()}
+
+
 def run_xgboost(X_train, y_train, groups, cv):
     space = {
         "classifier__n_estimators": [100, 200, 300, 500],
@@ -96,7 +132,7 @@ def run_xgboost(X_train, y_train, groups, cv):
             random_state=RANDOM_STATE, eval_metric="logloss", n_jobs=-1, **params
         )
 
-    best = tune_model("XGBoost", new_xgb(), space, X_train, y_train, groups, cv)
+    best = tune_model_optuna("XGBoost", new_xgb, space, X_train, y_train, groups, cv)
     evaluate_cv("XGBoost tuned", new_xgb(**best), X_train, y_train, groups, cv)
 
 
@@ -111,10 +147,9 @@ def run_random_forest(X_train, y_train, groups, cv):
     def new_rf(**params):
         return RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1, **params)
 
-    best = tune_model(
-        "Random Forest", new_rf(), space, X_train, y_train, groups, cv, n_iter=6
-    )
+    best = tune_model_optuna("Random Forest", new_rf, space, X_train, y_train, groups, cv)
     evaluate_cv("Random Forest tuned", new_rf(**best), X_train, y_train, groups, cv)
+
 
 def run_baselines(X_train, y_train, groups, cv):
     evaluate_cv(
@@ -133,6 +168,7 @@ def run_baselines(X_train, y_train, groups, cv):
         X_train, y_train, groups, cv,
     )
 
+
 def run_logreg(X_train, y_train, groups, cv):
     space = {
         "classifier__C": [0.01, 0.1, 1, 10, 100],
@@ -146,6 +182,7 @@ def run_logreg(X_train, y_train, groups, cv):
         "Logistic Regression", new_lr(), space, X_train, y_train, groups, cv, n_iter=10
     )
     evaluate_cv("Logistic Regression tuned", new_lr(**best), X_train, y_train, groups, cv)
+
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "xgb"
