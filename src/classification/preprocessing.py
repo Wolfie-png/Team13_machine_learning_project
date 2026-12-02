@@ -31,10 +31,11 @@ CATEGORICAL_FEATURES = [
     "ReservedRoomType",
     "CustomerType",
     "Agent",
+    "Company",
 ]
 
 
-def build_preprocessor():
+def build_preprocessor(numerical=NUMERICAL_FEATURES, categorical=CATEGORICAL_FEATURES):
 
     # Numerical preprocessing
     numerical_pipeline = Pipeline(
@@ -56,8 +57,8 @@ def build_preprocessor():
     # Combine both pipelines
     preprocessor = ColumnTransformer(
         transformers=[
-            ("num", numerical_pipeline, NUMERICAL_FEATURES),
-            ("cat", categorical_pipeline, CATEGORICAL_FEATURES),
+            ("num", numerical_pipeline, numerical),
+            ("cat", categorical_pipeline, categorical),
         ]
     )
 
