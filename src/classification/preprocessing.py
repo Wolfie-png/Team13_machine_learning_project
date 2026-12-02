@@ -28,6 +28,7 @@ CATEGORICAL_FEATURES = [
     "DistributionChannel",
     "ReservedRoomType",
     "CustomerType",
+    "Agent",
 ]
 
 
@@ -45,7 +46,8 @@ def build_preprocessor():
     categorical_pipeline = Pipeline(
         steps=[
             ("imputer", SimpleImputer(strategy="most_frequent")),
-            ("encoder", OneHotEncoder(handle_unknown="ignore")),
+            # Categories with < 50 training rows are merged into one "infrequent" column
+            ("encoder", OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=50)),
         ]
     )
 

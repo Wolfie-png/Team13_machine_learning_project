@@ -23,6 +23,7 @@ FEATURES = [
     "PreviousBookingsNotCanceled",
     "ReservedRoomType",
     "CustomerType",
+    "Agent",
 ]
 
 # Features excluded because of potential data leakage
