@@ -125,6 +125,50 @@ def plot_market_segment(df):
     save_chart("04_market_segment.png")
 
 
+def plot_numeric_distributions(df):
+
+    columns = [
+        "LeadTime", "StaysInWeekNights", "StaysInWeekendNights", "Adults",
+        "Children", "Babies", "PreviousCancellations", "PreviousBookingsNotCanceled",
+    ]
+
+    # Log y-axis so rare large values stay visible next to the big bars
+    df[columns].hist(bins=30, figsize=(14, 8), log=True)
+
+    plt.suptitle("Numeric Feature Distributions (log scale)")
+    save_chart("05_numeric_distributions.png")
+
+
+def plot_outliers(df):
+
+    columns = ["LeadTime", "StaysInWeekNights", "StaysInWeekendNights", "PreviousCancellations"]
+
+    df[columns].plot(kind="box", subplots=True, layout=(1, 4), figsize=(14, 5))
+
+    plt.suptitle("Outliers in Numeric Features")
+    save_chart("06_outliers.png")
+
+
+def plot_missing_values(df):
+
+    # Missing values are real NaNs plus the text "NULL" stored in Agent and Company
+    missing = df.isna().sum() + (df == "NULL").sum()
+    missing = missing[missing > 0].sort_values()
+
+    plt.figure(figsize=(8, 4))
+    plt.barh(missing.index, missing.values, color="steelblue")
+
+    plt.title("Missing Values per Column (log scale)")
+    plt.xlabel("Number of Bookings")
+    plt.xscale("log")
+
+    for i, count in enumerate(missing):
+        plt.text(count, i, f" {count:,} ({count / len(df):.2%})", va="center")
+
+    plt.xlim(1, missing.max() * 20)
+    save_chart("07_missing_values.png")
+
+
 def main():
 
     print("\n===== GENERATING CLASSIFICATION EDA PLOTS =====")
@@ -135,8 +179,11 @@ def main():
     plot_lead_time(df)
     plot_deposit_type(df)
     plot_market_segment(df)
+    plot_numeric_distributions(df)
+    plot_outliers(df)
+    plot_missing_values(df)
 
-    print("\nAll four charts generated successfully!")
+    print("\nAll seven charts generated successfully!")
     print("Output folder:", OUTPUT_DIR)
 
 
