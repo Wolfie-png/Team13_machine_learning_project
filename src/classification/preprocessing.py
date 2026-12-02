@@ -1,5 +1,6 @@
 
 from sklearn.compose import ColumnTransformer
+from sklearn.decomposition import PCA
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -60,3 +61,12 @@ def build_preprocessor():
     )
 
     return preprocessor
+
+
+def build_pca_preprocessor(variance=0.95):
+
+    # PCA needs a dense matrix, so the one-hot output is not kept sparse
+    columns = build_preprocessor().set_params(sparse_threshold=0)
+
+    # Keep the fewest components that explain `variance` of the training data
+    return Pipeline([("columns", columns), ("pca", PCA(n_components=variance, random_state=42))])
