@@ -14,6 +14,10 @@ def load_data():
 
     df = pd.read_csv(DATA_PATH)
 
+    # Text columns are padded with spaces (e.g. "       NULL", "BB       ")
+    for col in df.select_dtypes(include="object").columns:
+        df[col] = df[col].str.strip()
+
     return df
 
 
