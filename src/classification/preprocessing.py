@@ -1,6 +1,7 @@
 
 from sklearn.compose import ColumnTransformer
 from sklearn.decomposition import PCA
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -70,3 +71,12 @@ def build_pca_preprocessor(variance=0.95):
 
     # Keep the fewest components that explain `variance` of the training data
     return Pipeline([("columns", columns), ("pca", PCA(n_components=variance, random_state=42))])
+
+
+def build_lda_preprocessor():
+
+    # LDA also needs a dense matrix
+    columns = build_preprocessor().set_params(sparse_threshold=0)
+
+    # LDA gives at most (classes - 1) components: 2 classes -> 1 component
+    return Pipeline([("columns", columns), ("lda", LinearDiscriminantAnalysis(n_components=1))])
