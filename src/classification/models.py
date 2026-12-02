@@ -23,7 +23,11 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from preprocessing.classification_loader import load_data
 from classification.split_data import split_classification_data
-from classification.preprocessing import build_preprocessor
+from classification.preprocessing import (
+    build_preprocessor,
+    build_pca_preprocessor,
+    build_lda_preprocessor,
+)
 
 RANDOM_STATE = 42
 METRICS = ["accuracy", "precision", "recall", "f1", "roc_auc", "average_precision"]
@@ -37,12 +41,12 @@ def get_training_setup():
     return X_train, y_train, groups, cv
 
 
-def make_pipeline(model):
-    return Pipeline([("preprocessor", build_preprocessor()), ("classifier", model)])
+def make_pipeline(model, preprocessor_builder=build_preprocessor):
+    return Pipeline([("preprocessor", preprocessor_builder()), ("classifier", model)])
 
 
-def evaluate_cv(name, model, X_train, y_train, groups, cv):
-    pipe = make_pipeline(model)
+def evaluate_cv(name, model, X_train, y_train, groups, cv, preprocessor_builder=build_preprocessor):
+    pipe = make_pipeline(model, preprocessor_builder)
 
     start = time.time()
     scores = cross_validate(
@@ -147,7 +151,7 @@ def run_random_forest(X_train, y_train, groups, cv):
     def new_rf(**params):
         return RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1, **params)
 
-    best = tune_model_optuna("Random Forest", new_rf, space, X_train, y_train, groups, cv)
+    best = tune_model_optuna("Random Forest", new_rf, space, X_train, y_train, groups, cv, n_trials=20)
     evaluate_cv("Random Forest tuned", new_rf(**best), X_train, y_train, groups, cv)
 
 
@@ -183,7 +187,19 @@ def run_logreg(X_train, y_train, groups, cv):
     )
     evaluate_cv("Logistic Regression tuned", new_lr(**best), X_train, y_train, groups, cv)
 
-
+def run_gap(X_train, y_train, groups, cv):
+    models = {
+        "Logistic Regression": LogisticRegression(max_iter=1000, random_state=RANDOM_STATE),
+        "Random Forest": RandomForestClassifier(random_state=RANDOM_STATE, n_jobs=-1),
+        "XGBoost": XGBClassifier(random_state=RANDOM_STATE, eval_metric="logloss", n_jobs=-1),
+    }
+    for name, model in models.items():
+        s = cross_validate(
+            make_pipeline(model), X_train, y_train, groups=groups, cv=cv,
+            scoring="f1", return_train_score=True, n_jobs=1,
+        )
+        tr, va = s["train_score"].mean(), s["test_score"].mean()
+        print(f"{name}: train F1 {tr:.4f} | validation F1 {va:.4f} | gap {tr - va:.4f}")
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "xgb"
     X_train, y_train, groups, cv = get_training_setup()
@@ -196,3 +212,5 @@ if __name__ == "__main__":
         run_baselines(X_train, y_train, groups, cv)
     elif which == "lr":
         run_logreg(X_train, y_train, groups, cv)
+    elif which == "gap":
+        run_gap(X_train, y_train, groups, cv)
