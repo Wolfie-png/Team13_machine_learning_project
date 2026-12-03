@@ -200,6 +200,29 @@ def run_gap(X_train, y_train, groups, cv):
         )
         tr, va = s["train_score"].mean(), s["test_score"].mean()
         print(f"{name}: train F1 {tr:.4f} | validation F1 {va:.4f} | gap {tr - va:.4f}")
+
+def run_pca_lda(X_train, y_train, groups, cv):
+    models = {
+        "Logistic Regression": lambda: LogisticRegression(
+            max_iter=1000, random_state=RANDOM_STATE
+        ),
+        "XGBoost": lambda: XGBClassifier(
+            random_state=RANDOM_STATE, eval_metric="logloss", n_jobs=-1
+        ),
+    }
+    representations = {
+        "original features": build_preprocessor,
+        "PCA (95% variance)": build_pca_preprocessor,
+        "LDA (1 component)": build_lda_preprocessor,
+    }
+    for model_name, new_model in models.items():
+        for rep_name, builder in representations.items():
+            evaluate_cv(
+                f"{model_name} | {rep_name}",
+                new_model(),
+                X_train, y_train, groups, cv,
+                preprocessor_builder=builder,
+            )
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "xgb"
     X_train, y_train, groups, cv = get_training_setup()
@@ -214,3 +237,5 @@ if __name__ == "__main__":
         run_logreg(X_train, y_train, groups, cv)
     elif which == "gap":
         run_gap(X_train, y_train, groups, cv)
+    elif which == "pca":
+        run_pca_lda(X_train, y_train, groups, cv)
