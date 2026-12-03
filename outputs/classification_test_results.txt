@@ -1,0 +1,11 @@
+Final model: XGBoost (tuned with Optuna), evaluated ONCE on the held-out test set
+Train rows: 63659 | Test rows: 15671
+Training time (full train set): 10.3 s
+accuracy: 0.8130
+precision: 0.8058
+recall: 0.7163
+f1: 0.7584
+roc_auc: 0.9064
+average_precision (PR-AUC): 0.8852
+confusion matrix [[TN, FP], [FN, TP]]: [[8139, 1109], [1822, 4601]]
+params: {'n_estimators': 500, 'max_depth': 9, 'learning_rate': 0.03, 'subsample': 1.0, 'colsample_bytree': 0.7, 'min_child_weight': 1}
