@@ -1,0 +1,9 @@
+{
+  "selected_model": "XGBoost",
+  "selection_criterion": "lowest mean cross-validated RMSE among the tuned models",
+  "cv_rmse": 14.3819339806616,
+  "test_mae": 8.398050319866325,
+  "test_rmse": 14.862262852403497,
+  "test_r2": 0.8604666251645865,
+  "artifact": "artifacts/regression_best.joblib"
+}
