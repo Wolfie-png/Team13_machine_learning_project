@@ -1,0 +1,114 @@
+{
+  "optimized_metric": "F1 (5-fold StratifiedGroupKFold on the training set)",
+  "selected_model": "XGBoost (tuned)",
+  "selection_rule": "highest CV F1, ties broken by ROC-AUC, then training cost",
+  "models": {
+    "Logistic Regression": {
+      "method": "Full grid",
+      "trials": 10,
+      "best_cv_f1": 0.7276,
+      "tuning_seconds": 86,
+      "search_space": {
+        "C": [
+          0.01,
+          0.1,
+          1,
+          10,
+          100
+        ],
+        "class_weight": [
+          null,
+          "balanced"
+        ]
+      },
+      "best_params": {
+        "C": 0.1,
+        "class_weight": "balanced"
+      }
+    },
+    "Random Forest": {
+      "method": "Optuna (TPE, seed 42)",
+      "trials": 20,
+      "best_cv_f1": 0.7723,
+      "tuning_seconds": 26754,
+      "search_space": {
+        "n_estimators": [
+          100,
+          200,
+          300
+        ],
+        "max_depth": [
+          10,
+          20,
+          30,
+          null
+        ],
+        "min_samples_leaf": [
+          1,
+          2,
+          5
+        ],
+        "max_features": [
+          "sqrt",
+          0.3,
+          0.5
+        ]
+      },
+      "best_params": {
+        "n_estimators": 200,
+        "max_depth": 20,
+        "min_samples_leaf": 1,
+        "max_features": 0.5
+      }
+    },
+    "XGBoost": {
+      "method": "Optuna (TPE, seed 42)",
+      "trials": 25,
+      "best_cv_f1": 0.7723,
+      "tuning_seconds": 907,
+      "search_space": {
+        "n_estimators": [
+          100,
+          200,
+          300,
+          500
+        ],
+        "max_depth": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "learning_rate": [
+          0.03,
+          0.05,
+          0.1,
+          0.2
+        ],
+        "subsample": [
+          0.7,
+          0.85,
+          1.0
+        ],
+        "colsample_bytree": [
+          0.7,
+          0.85,
+          1.0
+        ],
+        "min_child_weight": [
+          1,
+          3,
+          5
+        ]
+      },
+      "best_params": {
+        "n_estimators": 500,
+        "max_depth": 9,
+        "learning_rate": 0.03,
+        "subsample": 1.0,
+        "colsample_bytree": 0.7,
+        "min_child_weight": 1
+      }
+    }
+  }
+}
