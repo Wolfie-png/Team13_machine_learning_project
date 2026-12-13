@@ -1,0 +1,267 @@
+ C:\Users\admin\OneDrive\Desktop\Fall 2026\CSE382 Machine Learning\Team14_machine_learning_project\Team14_machine_learning_project> python src/classification/models.py base
+
+===== CLASSIFICATION SPLIT =====
+Training rows: 63659
+Testing rows: 15671
+
+Training cancellation rate:
+41.90923514349896
+
+Testing cancellation rate:
+40.986535639078554
+
+Overlapping feature groups: 0
+
+===== Logistic Regression baseline (CV on training set) =====
+accuracy: 0.7757 (std: 0.0097)
+precision: 0.7781 (std: 0.0226)
+recall: 0.6467 (std: 0.0305)
+f1: 0.7062 (std: 0.0262)
+roc_auc: 0.8619 (std: 0.0097)
+average_precision: 0.8374 (std: 0.0208)
+Time: 30.8 s
+Out-of-fold confusion matrix:
+[[32091  4889]
+ [ 9379 17300]]
+
+===== Random Forest baseline (CV on training set) =====
+accuracy: 0.8118 (std: 0.0080)
+precision: 0.8159 (std: 0.0141)
+recall: 0.7089 (std: 0.0251)
+f1: 0.7585 (std: 0.0200)
+roc_auc: 0.9051 (std: 0.0064)
+average_precision: 0.8850 (std: 0.0164)
+Time: 176.6 s
+Out-of-fold confusion matrix:
+[[32736  4244]
+ [ 7727 18952]]
+
+===== XGBoost baseline (CV on training set) =====
+accuracy: 0.8132 (std: 0.0115)
+precision: 0.8134 (std: 0.0150)
+recall: 0.7162 (std: 0.0358)
+f1: 0.7614 (std: 0.0257)
+roc_auc: 0.9089 (std: 0.0071)
+average_precision: 0.8910 (std: 0.0159)
+Time: 27.1 s
+Out-of-fold confusion matrix:
+[[32619  4361]
+ [ 7521 19158]]
+PS C:\Users\admin\OneDrive\Desktop\Fall 2026\CSE382 Machine Learning\Team14_machine_learning_project\Team14_machine_learning_project> python src/classification/models.py lr
+
+===== CLASSIFICATION SPLIT =====
+Training rows: 63659
+Testing rows: 15671
+
+Training cancellation rate:
+41.90923514349896
+
+Testing cancellation rate:
+40.986535639078554
+
+Overlapping feature groups: 0
+
+===== Logistic Regression tuning =====
+Search space: {'classifier__C': [0.01, 0.1, 1, 10, 100], 'classifier__class_weight': [None, 'balanced']}
+Optimized metric: F1
+Best CV F1: 0.7276
+Best params: {'classifier__class_weight': 'balanced', 'classifier__C': 0.1}
+Tuning time: 86.0 s
+
+===== Logistic Regression tuned (CV on training set) =====
+accuracy: 0.7720 (std: 0.0097)
+precision: 0.7251 (std: 0.0176)
+recall: 0.7303 (std: 0.0307)
+f1: 0.7276 (std: 0.0233)
+roc_auc: 0.8630 (std: 0.0097)
+average_precision: 0.8355 (std: 0.0214)
+Time: 24.2 s
+Out-of-fold confusion matrix:
+[[29626  7354]
+ [ 7150 19529]]
+PS C:\Users\admin\OneDrive\Desktop\Fall 2026\CSE382 Machine Learning\Team14_machine_learning_project\Team14_machine_learning_project> python src/classification/models.py xgb
+
+===== CLASSIFICATION SPLIT =====
+Training rows: 63659
+Testing rows: 15671
+
+Training cancellation rate:
+41.90923514349896
+
+Testing cancellation rate:
+40.986535639078554
+
+Overlapping feature groups: 0
+
+===== XGBoost tuning (Optuna) =====
+Search space: {'classifier__n_estimators': [100, 200, 300, 500], 'classifier__max_depth': [3, 5, 7, 9], 'classifier__learning_rate': [0.03, 0.05, 0.1, 0.2], 'classifier__subsample': [0.7, 0.85, 1.0], 'classifier__colsample_bytree': [0.7, 0.85, 1.0], 'classifier__min_child_weight': [1, 3, 5]}
+Optimized metric: F1
+Trials: 25
+Best CV F1: 0.7723
+Best params: {'classifier__n_estimators': 500, 'classifier__max_depth': 9, 'classifier__learning_rate': 0.03, 'classifier__subsample': 1.0, 'classifier__colsample_bytree': 0.7, 'classifier__min_child_weight': 1}
+Tuning time: 907.0 s
+
+===== XGBoost tuned (CV on training set) =====
+accuracy: 0.8204 (std: 0.0094)
+precision: 0.8187 (std: 0.0153)
+recall: 0.7311 (std: 0.0285)
+f1: 0.7723 (std: 0.0218)
+roc_auc: 0.9130 (std: 0.0070)
+average_precision: 0.8952 (std: 0.0154)
+Time: 42.1 s
+Out-of-fold confusion matrix:
+[[32682  4298]
+ [ 7129 19550]]
+PS C:\Users\admin\OneDrive\Desktop\Fall 2026\CSE382 Machine Learning\Team14_machine_learning_project\Team14_machine_learning_project> python src/classification/models.py gap
+
+===== CLASSIFICATION SPLIT =====
+Training rows: 63659
+Testing rows: 15671
+
+Training cancellation rate:
+41.90923514349896
+
+Testing cancellation rate:
+40.986535639078554
+
+Overlapping feature groups: 0
+Logistic Regression: train F1 0.7159 | validation F1 0.7062 | gap 0.0097
+Random Forest: train F1 0.9875 | validation F1 0.7585 | gap 0.2289
+XGBoost: train F1 0.8225 | validation F1 0.7614 | gap 0.0611
+PS C:\Users\admin\OneDrive\Desktop\Fall 2026\CSE382 Machine Learning\Team14_machine_learning_project\Team14_machine_learning_project> 
+PS C:\Users\admin\OneDrive\Desktop\Fall 2026\CSE382 Machine Learning\Team14_machine_learning_project\Team14_machine_learning_project> git add src/classification/models.py
+>> git commit -m "Support PCA/LDA preprocessors, add train-validation gap check, rerun models on new features"
+[Classification 7761347] Support PCA/LDA preprocessors, add train-validation gap check, rerun models on new features
+ 1 file changed, 26 insertions(+), 8 deletions(-)
+PS C:\Users\admin\OneDrive\Desktop\Fall 2026\CSE382 Machine Learning\Team14_machine_learning_project\Team14_machine_learning_project> git pull
+>> git push
+Already up to date.
+Enumerating objects: 9, done.
+Counting objects: 100% (9/9), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (5/5), done.
+Writing objects: 100% (5/5), 868 bytes | 72.00 KiB/s, done.
+Total 5 (delta 4), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (4/4), completed with 4 local objects.
+To https://github.com/Wolfie-png/Team13_machine_learning_project.git
+   1d976af..7761347  Classification -> Classification
+PS C:\Users\admin\OneDrive\Desktop\Fall 2026\CSE382 Machine Learning\Team14_machine_learning_project\Team14_machine_learning_project> python src/classification/models.py rf
+
+===== CLASSIFICATION SPLIT =====
+Training rows: 63659
+Testing rows: 15671
+
+Training cancellation rate:
+41.90923514349896
+
+Testing cancellation rate:
+40.986535639078554
+
+Overlapping feature groups: 0
+
+===== Random Forest tuning (Optuna) =====
+Search space: {'classifier__n_estimators': [100, 200, 300], 'classifier__max_depth': [10, 20, 30, None], 'classifier__min_samples_leaf': [1, 2, 5], 'classifier__max_features': ['sqrt', 0.3, 0.5]}
+Optimized metric: F1
+Trials: 20
+Best CV F1: 0.7723
+Best params: {'classifier__n_estimators': 200, 'classifier__max_depth': 20, 'classifier__min_samples_leaf': 1, 'classifier__max_features': 0.5}
+Tuning time: 26753.5 s
+
+===== Random Forest tuned (CV on training set) =====
+accuracy: 0.8181 (std: 0.0092)
+precision: 0.8077 (std: 0.0186)
+recall: 0.7403 (std: 0.0273)
+f1: 0.7723 (std: 0.0210)
+roc_auc: 0.9120 (std: 0.0076)
+average_precision: 0.8945 (std: 0.0163)
+Time: 358.6 s
+Out-of-fold confusion matrix:
+[[32299  4681]
+ [ 6889 19790]]
+PS C:\Users\admin\OneDrive\Desktop\Fall 2026\CSE382 Machine Learning\Team14_machine_learning_project\Team14_machine_learning_project> 
+
+ine_learning_project> python src/classification/models.py pca
+
+===== CLASSIFICATION SPLIT =====
+Training rows: 63659
+Testing rows: 15671
+
+Training cancellation rate:
+41.90923514349896
+
+Testing cancellation rate:
+40.986535639078554
+
+Overlapping feature groups: 0
+
+===== Logistic Regression | original features (CV on training set) =====
+accuracy: 0.7757 (std: 0.0097)
+precision: 0.7781 (std: 0.0226)
+recall: 0.6467 (std: 0.0305)
+f1: 0.7062 (std: 0.0262)
+roc_auc: 0.8619 (std: 0.0097)
+average_precision: 0.8374 (std: 0.0208)
+Time: 39.8 s
+Out-of-fold confusion matrix:
+[[32091  4889]
+ [ 9379 17300]]
+
+===== Logistic Regression | PCA (95% variance) (CV on training set) =====
+accuracy: 0.7635 (std: 0.0119)
+precision: 0.7657 (std: 0.0264)
+recall: 0.6232 (std: 0.0334)
+f1: 0.6870 (std: 0.0302)
+roc_auc: 0.8479 (std: 0.0114)
+average_precision: 0.8212 (std: 0.0228)
+Time: 39.5 s
+Out-of-fold confusion matrix:
+[[31938  5042]
+ [10003 16676]]
+
+===== Logistic Regression | LDA (1 component) (CV on training set) =====
+accuracy: 0.7700 (std: 0.0100)
+precision: 0.7658 (std: 0.0220)
+recall: 0.6460 (std: 0.0317)
+f1: 0.7006 (std: 0.0266)
+roc_auc: 0.8581 (std: 0.0088)
+average_precision: 0.8304 (std: 0.0219)
+Time: 54.5 s
+Out-of-fold confusion matrix:
+[[31738  5242]
+ [ 9396 17283]]
+
+===== XGBoost | original features (CV on training set) =====
+accuracy: 0.8132 (std: 0.0115)
+precision: 0.8134 (std: 0.0150)
+recall: 0.7162 (std: 0.0358)
+f1: 0.7614 (std: 0.0257)
+roc_auc: 0.9089 (std: 0.0071)
+average_precision: 0.8910 (std: 0.0159)
+Time: 45.4 s
+Out-of-fold confusion matrix:
+[[32619  4361]
+ [ 7521 19158]]
+
+===== XGBoost | PCA (95% variance) (CV on training set) =====
+accuracy: 0.7900 (std: 0.0135)
+precision: 0.7844 (std: 0.0225)
+recall: 0.6846 (std: 0.0287)
+f1: 0.7311 (std: 0.0259)
+roc_auc: 0.8864 (std: 0.0104)
+average_precision: 0.8644 (std: 0.0208)
+Time: 48.8 s
+Out-of-fold confusion matrix:
+[[31996  4984]
+ [ 8374 18305]]
+
+===== XGBoost | LDA (1 component) (CV on training set) =====
+accuracy: 0.7673 (std: 0.0087)
+precision: 0.7591 (std: 0.0266)
+recall: 0.6483 (std: 0.0257)
+f1: 0.6991 (std: 0.0235)
+roc_auc: 0.8554 (std: 0.0078)
+average_precision: 0.8291 (std: 0.0220)
+Time: 57.5 s
+Out-of-fold confusion matrix:
+[[31513  5467]
+ [ 9342 17337]]

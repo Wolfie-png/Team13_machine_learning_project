@@ -1,0 +1,276 @@
+{
+  "numeric": {
+    "LeadTime": {
+      "min": 0,
+      "max": 629,
+      "default": 74
+    },
+    "ArrivalDateYear": {
+      "min": 2015,
+      "max": 2017,
+      "default": 2016
+    },
+    "ArrivalDateWeekNumber": {
+      "min": 1,
+      "max": 53,
+      "default": 27
+    },
+    "ArrivalDateDayOfMonth": {
+      "min": 1,
+      "max": 31,
+      "default": 16
+    },
+    "StaysInWeekendNights": {
+      "min": 0,
+      "max": 16,
+      "default": 1
+    },
+    "StaysInWeekNights": {
+      "min": 0,
+      "max": 41,
+      "default": 2
+    },
+    "Adults": {
+      "min": 0,
+      "max": 4,
+      "default": 2
+    },
+    "Children": {
+      "min": 0,
+      "max": 3,
+      "default": 0
+    },
+    "Babies": {
+      "min": 0,
+      "max": 10,
+      "default": 0
+    },
+    "IsRepeatedGuest": {
+      "min": 0,
+      "max": 1,
+      "default": 0
+    },
+    "PreviousCancellations": {
+      "min": 0,
+      "max": 21,
+      "default": 0
+    },
+    "PreviousBookingsNotCanceled": {
+      "min": 0,
+      "max": 72,
+      "default": 0
+    }
+  },
+  "categorical": {
+    "ArrivalDateMonth": {
+      "values": [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+      ],
+      "default": "August"
+    },
+    "Meal": {
+      "values": [
+        "BB",
+        "SC",
+        "HB"
+      ],
+      "default": "BB"
+    },
+    "Country": {
+      "values": [
+        "PRT",
+        "FRA",
+        "DEU",
+        "GBR",
+        "ESP",
+        "ITA",
+        "BEL",
+        "BRA",
+        "USA",
+        "NLD",
+        "CHE",
+        "IRL",
+        "AUT",
+        "CHN",
+        "SWE",
+        "ISR",
+        "POL",
+        "CN",
+        "NOR",
+        "RUS",
+        "DNK",
+        "AUS",
+        "AGO",
+        "ROU",
+        "FIN",
+        "TUR",
+        "LUX",
+        "JPN",
+        "MAR",
+        "HUN",
+        "ARG",
+        "CZE",
+        "KOR",
+        "GRC",
+        "IND",
+        "SRB",
+        "DZA",
+        "HRV",
+        "MEX",
+        "IRN",
+        "BGR",
+        "ZAF",
+        "MOZ",
+        "NZL",
+        "COL",
+        "SVK",
+        "THA",
+        "ISL",
+        "EST"
+      ],
+      "default": "PRT"
+    },
+    "MarketSegment": {
+      "values": [
+        "Online TA",
+        "Offline TA/TO",
+        "Groups",
+        "Direct",
+        "Corporate",
+        "Complementary",
+        "Aviation"
+      ],
+      "default": "Online TA"
+    },
+    "DistributionChannel": {
+      "values": [
+        "TA/TO",
+        "Direct",
+        "Corporate",
+        "GDS"
+      ],
+      "default": "TA/TO"
+    },
+    "ReservedRoomType": {
+      "values": [
+        "A",
+        "D",
+        "F",
+        "E",
+        "B",
+        "G"
+      ],
+      "default": "A"
+    },
+    "CustomerType": {
+      "values": [
+        "Transient",
+        "Transient-Party",
+        "Contract",
+        "Group"
+      ],
+      "default": "Transient"
+    },
+    "Agent": {
+      "values": [
+        "9",
+        "NULL",
+        "1",
+        "14",
+        "7",
+        "6",
+        "28",
+        "3",
+        "8",
+        "37",
+        "19",
+        "21",
+        "229",
+        "83",
+        "29",
+        "12",
+        "85",
+        "20",
+        "30",
+        "27",
+        "22",
+        "56",
+        "86",
+        "58",
+        "119",
+        "26",
+        "34",
+        "44",
+        "11",
+        "138",
+        "236",
+        "10",
+        "171",
+        "16",
+        "17",
+        "42",
+        "191",
+        "134",
+        "195",
+        "154",
+        "31",
+        "15",
+        "326",
+        "168",
+        "132",
+        "52",
+        "152",
+        "234",
+        "39",
+        "98",
+        "35",
+        "220",
+        "5",
+        "89",
+        "170",
+        "159",
+        "94",
+        "13",
+        "87",
+        "82",
+        "41",
+        "118",
+        "99",
+        "157",
+        "2",
+        "151",
+        "133",
+        "390"
+      ],
+      "default": "9"
+    },
+    "Company": {
+      "values": [
+        "NULL",
+        "40",
+        "67",
+        "45",
+        "153",
+        "219",
+        "233",
+        "174",
+        "51",
+        "242",
+        "348",
+        "38"
+      ],
+      "default": "NULL"
+    }
+  }
+}

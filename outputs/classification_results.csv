@@ -1,0 +1,11 @@
+model,stage,accuracy,precision,recall,f1,roc_auc,pr_auc,f1_std,cv_eval_s,tuning_s
+Logistic Regression,baseline,0.7757,0.7781,0.6467,0.7062,0.8619,0.8374,0.0262,30.8,
+Logistic Regression,tuned,0.772,0.7251,0.7303,0.7276,0.863,0.8355,0.0233,24.2,86.0
+Random Forest,baseline,0.8118,0.8159,0.7089,0.7585,0.9051,0.885,0.02,176.6,
+Random Forest,tuned,0.8181,0.8077,0.7403,0.7723,0.912,0.8945,0.021,358.6,26753.5
+XGBoost,baseline,0.8132,0.8134,0.7162,0.7614,0.9089,0.891,0.0257,27.1,
+XGBoost,tuned,0.8204,0.8187,0.7311,0.7723,0.913,0.8952,0.0218,42.1,907.0
+Logistic Regression + PCA,default,0.7635,0.7657,0.6232,0.687,0.8479,0.8212,0.0302,,
+Logistic Regression + LDA,default,0.77,0.7658,0.646,0.7006,0.8581,0.8304,0.0266,,
+XGBoost + PCA,default,0.79,0.7844,0.6846,0.7311,0.8864,0.8644,0.0259,,
+XGBoost + LDA,default,0.7673,0.7591,0.6483,0.6991,0.8554,0.8291,0.0235,,

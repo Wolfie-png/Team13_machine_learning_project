@@ -1,0 +1,6 @@
+Logistic Regression, 5-fold grouped CV on the training set
+final features               ROC-AUC 0.8610 (std 0.0105)  PR-AUC 0.8372  F1 0.7009
+without Company              ROC-AUC 0.8584 (std 0.0103)  PR-AUC 0.8339  F1 0.6960
++ TotalOfSpecialRequests     ROC-AUC 0.8847 (std 0.0082)  PR-AUC 0.8634  F1 0.7502
++ RequiredCarParkingSpaces   ROC-AUC 0.8677 (std 0.0103)  PR-AUC 0.8420  F1 0.7095
++ DepositType                ROC-AUC 0.8671 (std 0.0103)  PR-AUC 0.8481  F1 0.6990
