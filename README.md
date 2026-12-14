@@ -72,9 +72,9 @@ All commands run from the project root, inside `src/regression/` unless otherwis
 | Exploratory Data Analysis | `python cleaning/eda.py`                           | Analyzes ADR distribution, missing values, correlations, duplicates, and other data patterns.                                                  |
 | Preprocessing             | `python preprocessing/preprocessing_Hla1.py`       | Prepares features, removes leakage columns and the extreme ADR record, creates grouped train/test splits, and defines preprocessing pipelines. |
 | Baseline models           | `python Baseline/baseline_regression_hla.py`       | Evaluates baseline KNN and XGBoost models using five-fold GroupKFold cross-validation.                                                         |
-| Other baseline models     | `python Baseline/baseline_regression_fatema.py`    | Evaluates the baseline models implemented by the other regression team member.                                                                 |
+| Other baseline models     | `python Baseline/baseline_regression_fatema.py`    | Evaluates Linear Regression, Decision Tree, and Random Forest using five-fold GroupKFold cross-validation.                                                               |
 | Hyperparameter tuning     | `python Tuned/tuned_regression_hla.py`             | Tunes KNN and XGBoost using Optuna (30 and 40 trials, respectively).                                                                           |
-| Other tuned models        | `python Tuned/tuned_regression_fatema.py`          | Tunes Ridge Regression, Decision Tree, and Random Forest.                                                                                      |
+| Other tuned models        | `python Tuned/tuned_regression_fatema.py`          | Uses Optuna to tune Ridge Regression, Decision Tree, and Random Forest. Performs five-fold GroupKFold cross-validation                         |
 | PCA experiment            | `python Evaluation/pca_regression.py`              | Compares original features with PCA-transformed features for Linear Regression and Decision Tree.                                              |
 | Final evaluation          | `python Evaluation/final_evaluation_regression.py` | Evaluates all tuned regression models on the held-out test set and saves the selected model.                                                   |
 | Visualizations            | `python Evaluation/regression_figures.py`          | Generates regression comparison and evaluation plots.                                                                                          |
@@ -144,6 +144,7 @@ The number of trials for each model is:
 **Hla's Models:**
 - **KNN:** 30 trials.
 - **XGBoost:** 40 trials.
+  
 **Fatema's Models:**
 - **Ridge Regression:** 15 trials.
 - **Decision Tree:** 30 trials.
