@@ -17,6 +17,8 @@ ROWS = [
     ["Random Forest", "tuned", .8181, .8077, .7403, .7723, .9120, .8945, .0210, 358.6, 26753.5],
     ["XGBoost", "baseline", .8132, .8134, .7162, .7614, .9089, .8910, .0257, 27.1, None],
     ["XGBoost", "tuned", .8204, .8187, .7311, .7723, .9130, .8952, .0218, 42.1, 907.0],
+    ["MLP", "baseline", .7893, .7596, .7296, .7440, .8862, .8690, .0097, 339.9, None],
+    ["MLP", "tuned", .8062, .8048, .7104, .7543, .9001, .8831, .0154, 232.2, 2336.8],
     ["Logistic Regression + PCA", "default", .7635, .7657, .6232, .6870, .8479, .8212, .0302, None, None],
     ["Logistic Regression + LDA", "default", .7700, .7658, .6460, .7006, .8581, .8304, .0266, None, None],
     ["XGBoost + PCA", "default", .7900, .7844, .6846, .7311, .8864, .8644, .0259, None, None],
@@ -27,7 +29,7 @@ df.to_csv(OUT / "classification_results.csv", index=False)
 
 # Chart 1: baseline vs tuned, F1 and recall
 main = df[df["stage"].isin(["baseline", "tuned"])]
-models = ["Logistic Regression", "Random Forest", "XGBoost"]
+models = ["Logistic Regression", "Random Forest", "XGBoost", "MLP"]
 x = np.arange(len(models))
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))
 for ax, metric in zip(axes, ["f1", "recall"]):
