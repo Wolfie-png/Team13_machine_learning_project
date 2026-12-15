@@ -1,0 +1,2 @@
+Model,Stage,Fit_Time_s,Clusters,Noise_%,Silhouette,DBI,Min_Cluster_%
+K-Means,Optimized,0.44381207099991116,7,0.0,0.5195598798749219,1.0981522623963669,5.26
