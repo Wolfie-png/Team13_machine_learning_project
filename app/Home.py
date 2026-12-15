@@ -1,4 +1,4 @@
-
+# to run the gui, in the terminal type: py -m streamlit run app/Home.py
 import streamlit as st
 import pandas as pd
 import plotly.express as px
