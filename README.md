@@ -263,6 +263,88 @@ Important generated files include:
 **Important:** The final evaluation script should only be executed after all tuned model artifacts have been generated. The test set must not be reused for further tuning or model selection.
 
 
-## clustering and application
+## clustering and 
 
 TODO (other team members).
+
+## Application (Streamlit)
+
+One app with five pages. It only loads saved models and result files. It never trains anything.
+
+## Team
+
+| Member | GitHub account | Part |
+|---|---|---|
+| Menna Shafik | MennaShafik | Home.py and 1_Classification.py |
+| Hla Sakr | hla-sakr | 3_Clustering.py and 4_Summary.py |
+| Fatema Alzahraa Mohamed | fatemaalzahraa2006 | 2_Regression.py |
+
+### Install and run
+
+Run both commands from the project root.
+
+```
+pip install -r requirements.txt
+py -m streamlit run app/Home.py
+```
+
+The app opens at http://localhost:8501.
+
+### Libraries
+
+| Library | Used for |
+|---|---|
+| streamlit | The app and the page navigation |
+| pandas, numpy | Reading CSV files and building the input row |
+| plotly | Charts on the Home page |
+| joblib | Loading the saved `.joblib` models |
+| scikit-learn, xgboost | Needed to load the saved models (use the versions in `requirements.txt`) |
+
+### Pages, files and libraries
+
+**Home** (`app/Home.py`)
+- Files: `data/originaldataset.csv`
+- Libraries: streamlit, pandas, plotly
+- Shows: dataset statistics and charts.
+
+**Classification** (`app/pages/1_Classification.py`)
+- Files: `artifacts/classification_final_pipeline.joblib`, `outputs/classification_app_options.json`
+- Libraries: streamlit, pandas, joblib, scikit-learn, xgboost
+- Shows: predicts whether a booking will be cancelled.
+
+**Regression** (`app/pages/2_Regression.py`)
+- Files: `artifacts/regression_best.joblib` (or `src/regression/artifacts/regression_best.joblib`), `src/regression/preprocessing/preprocessing_Hla1.py`, `src/regression/X_train.csv`, the CSV files and figures in `src/regression/results/`
+- Libraries: streamlit, pandas, joblib, scikit-learn, xgboost
+- Shows: predicts ADR, plus the model comparison and tuning results.
+
+**Clustering** (`app/pages/3_Clustering.py`)
+- Files: `artifacts/kmeans.joblib`, `artifacts/preprocessor.joblib`, `artifacts/feature_config.joblib`, and the clustering CSV tables and PNG figures in `outputs/` (for example `kmeans_full_clusters.csv`, `kmeans_tuning.csv`, `fair_comparison.csv`, `*_pca.png`)
+- Libraries: streamlit, pandas, joblib, scikit-learn
+- Shows: the clustering results, the segment profiles, and which segment a new booking belongs to.
+
+**Summary** (`app/pages/4_Summary.py`)
+- Files: the classification results in `outputs/`, the regression results in `src/regression/results/`, the clustering results in `outputs/`, and `artifacts/kmeans.joblib`
+- Libraries: streamlit, pandas, joblib, scikit-learn
+- Shows: the final results of all three tasks in one page.
+
+### Model files (not stored in Git)
+
+The classification and regression models are not in the repository. Create them on each laptop, including the demo laptop:
+
+```
+python src/classification/final_model.py --force
+cd src/regression
+python Tuned/tuned_regression_hla.py
+python Evaluation/final_evaluation_regression.py
+cd ../..
+```
+
+`--force` is needed only if `outputs/classification_test_results.txt` already exists. These scripts can overwrite files in `outputs/` and `src/regression/results/`, so afterwards restore the team's results with `git checkout -- outputs` and `git checkout -- src/regression/results`.
+
+The clustering files are already in `artifacts/`. They must be saved with the same scikit-learn version as in `requirements.txt`. If they were not, regenerate them by running the clustering notebook in `src/clustering/`.
+
+### Common problems
+
+- `File does not exist: app\Home.py`: run the command from the project root.
+- A red error about a missing model file: create the model as shown above.
+- A yellow `Missing file` message: the file named in the message is missing from the folder.
