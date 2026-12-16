@@ -17,4 +17,4 @@ import preprocessing
 preprocessing.__path__.append(str(REGRESSION_ROOT / "preprocessing"))
 
 from preprocessing.preprocessing_Hla1 import prepare_features
-from Inference.predict_regression import INPUT_COLUMNS, predict_adr
+from Inference.predict_regression import INPUT_COLUMNS, MODEL_PATH, load_model, predict_adr
