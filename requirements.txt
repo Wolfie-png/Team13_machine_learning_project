@@ -2,8 +2,10 @@ pandas==2.3.3
 numpy==2.2.6
 scikit-learn==1.7.2
 matplotlib==3.10.8
+seaborn
 xgboost==3.2.0
 optuna==5.0.0
 joblib==1.6.0
-streamlit==1.30.0
-plotly==6.3.2
+openpyxl
+streamlit>=1.50
+plotly==6.3.1
