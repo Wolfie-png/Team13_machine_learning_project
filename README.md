@@ -13,7 +13,8 @@ CSE382 end-to-end ML project: regression (ADR), classification (IsCanceled) and 
 | Mustafa | Wolfie-png | Classification: preprocessing, feature review, PCA and LDA, EDA |
 | Hla Sakr | hla-sakr | Regression: preprocessing, KNN and XGBoost models, baseline and hyperparameter tuning |
 | Fatema Alzahraa Mohamed | fatemaalzahraa2006 | Regression: data cleaning and preprocessing, EDA, feature review, Ridge Regression, Decision Tree and Random Forest models, hyperparameter tuning, and PCA analysis |
-| TODO | TODO | Clustering and application |
+| Eman | Emanelawdan | Clustering: data cleaning, EDA, feature selection, feature engineering, preprocessing, clustering algorithms, hyperparameter tuning, evaluation, cluster profiling, PCA, visualization and model saving (jointly with Rana) |
+| Rana | Ranasalah2006 | Clustering: data cleaning, EDA, feature selection, feature engineering, preprocessing, clustering algorithms, hyperparameter tuning, evaluation, cluster profiling, PCA, visualization and model saving (jointly with Eman) |
 
 ## Environment setup
 
@@ -263,9 +264,341 @@ Important generated files include:
 **Important:** The final evaluation script should only be executed after all tuned model artifacts have been generated. The test set must not be reused for further tuning or model selection.
 
 
-## clustering and 
+## Clustering: Booking Segmentation Based on Booking Behavior
 
-TODO (other team members).
+The clustering task aims to discover groups of hotel bookings with similar behavioral characteristics using unsupervised machine learning on the City Hotel (H2) dataset.
+
+The objective is to identify meaningful booking segments based on booking lead time, guest composition, length of stay, market segment, customer type, meal plan, and reserved room type.
+
+Each record represents a booking rather than necessarily a unique customer.
+
+This task was completed jointly by Eman and Rana.
+
+### Clustering: Run Instructions
+
+All clustering experiments are implemented in the clustering Jupyter Notebook located in `src/clustering/`.
+
+Run the notebook cells in order to reproduce the data preparation, clustering experiments, model comparison, cluster profiling, visualizations, and saved artifacts.
+
+### Required Packages
+
+The clustering implementation uses the following dependencies:
+
+```bash
+pip install pandas numpy scikit-learn matplotlib seaborn scipy joblib jupyter
+```
+
+### Data Understanding and Cleaning
+
+The original City Hotel dataset contains 79,330 booking records and 31 features.
+
+The following data preparation steps are performed:
+
+- Inspect dataset dimensions, data types, descriptive statistics, and missing values.
+- Clean categorical text values.
+- Replace empty values and NULL strings with missing values.
+- Remove exact duplicate records to reduce their influence on clustering.
+- Handle missing Children values using the mode.
+- Remove bookings with zero total nights.
+- Remove bookings with zero guests.
+- Check and remove invalid negative numerical values.
+
+The dataset sizes throughout the cleaning process are:
+
+| Dataset Stage | Number of Bookings |
+|---|---:|
+| Original dataset | 79,330 |
+| Duplicate records removed | 25,902 |
+| Dataset after duplicate removal | 53,428 |
+| Final cleaned clustering dataset | 53,043 |
+
+Duplicate removal is applied specifically to the clustering task because repeated observations may give certain booking patterns additional influence over distance-based clustering algorithms.
+
+### Exploratory Data Analysis and Correlation Analysis
+
+Exploratory data analysis is performed to understand the selected booking characteristics and relationships between features.
+
+Three correlation and association methods are used:
+
+- **Pearson Correlation:** Measures linear relationships between numerical features.
+- **Spearman Correlation:** Measures monotonic relationships between numerical features using ranked values.
+- **Cramer's V:** Measures the strength of association between categorical features.
+
+The results support feature understanding, selection, and interpretation before applying clustering algorithms.
+
+### Feature Selection
+
+Eight features are selected to represent booking behavior.
+
+| Feature | Type | Description |
+|---|---|---|
+| LeadTime | Numerical | Number of days between booking creation and arrival |
+| Adults | Numerical | Number of adults included in the booking |
+| TotalKids | Numerical | Total number of children and babies |
+| TotalNights | Numerical | Total planned length of stay |
+| MarketSegment | Categorical | Booking market segment |
+| CustomerType | Categorical | Type of customer reservation |
+| Meal | Categorical | Selected meal plan |
+| ReservedRoomType | Categorical | Originally reserved room type |
+
+### Feature Engineering
+
+Two additional features are created from the original dataset:
+
+- **TotalKids:** Combines the number of children and babies.
+- **TotalNights:** Combines the number of weekday and weekend nights.
+
+```python
+TotalKids = Children + Babies
+
+TotalNights = StaysInWeekNights + StaysInWeekendNights
+```
+
+These features provide a more compact representation of guest composition and planned stay duration.
+
+### Excluded Features
+
+The clustering task focuses on information that describes booking behavior at the time of reservation.
+
+The excluded features include:
+
+- **Booking outcomes:** IsCanceled, ReservationStatus, and ReservationStatusDate.
+- **Post-booking information:** AssignedRoomType, BookingChanges, and DaysInWaitingList.
+- **High-cardinality or missing-value features:** Country, Agent, and Company.
+- **Calendar features:** ArrivalDateYear, ArrivalDateWeekNumber, ArrivalDateDayOfMonth, and other calendar information outside the selected feature set.
+- **Other excluded features:** ADR, DepositType, and DistributionChannel.
+
+ADR and cancellation outcomes are not used to construct the booking segments.
+
+### Data Preprocessing
+
+The clustering dataset contains both numerical and categorical features.
+
+Different preprocessing techniques are applied to each feature type:
+
+- **Missing values:** Missing Children values are replaced with the most frequently occurring value.
+- **Numerical scaling:** MinMaxScaler transforms numerical features to a comparable scale.
+- **Categorical encoding:** OneHotEncoder converts categorical values into numerical representations.
+- **Unknown categories:** `handle_unknown="ignore"` allows the encoder to handle previously unseen categories.
+- **Combined preprocessing:** ColumnTransformer applies the appropriate transformations to each feature group.
+
+The final dataset dimensions are:
+
+| Feature Type | Number of Features |
+|---|---:|
+| Original numerical features | 4 |
+| Original categorical features | 4 |
+| Total selected features | 8 |
+| Encoded categorical features | 23 |
+| Total processed features | 27 |
+
+After preprocessing, the final clustering dataset contains 53,043 bookings represented by 27 numerical features.
+
+### Clustering Algorithms
+
+Three unsupervised machine learning algorithms are implemented and compared:
+
+| Model | Algorithm | Description |
+|---|---|---|
+| K-Means | Centroid-based clustering | Assigns bookings to the nearest cluster centroid |
+| Agglomerative Clustering | Hierarchical clustering | Combines similar bookings into hierarchical groups |
+| DBSCAN | Density-based clustering | Identifies dense groups of bookings and labels isolated observations as noise |
+
+### Baseline Experiments
+
+Initial clustering experiments are performed to establish baseline results before hyperparameter tuning.
+
+K-Means is initially evaluated using three clusters.
+
+The baseline experiments provide a reference for comparing the effect of different clustering configurations on cluster separation, compactness, noise, and cluster sizes.
+
+### Hyperparameter Tuning
+
+Different hyperparameter configurations are evaluated for each clustering algorithm.
+
+#### K-Means
+
+The number of clusters is tested over the range:
+
+```python
+K = 2, 3, 4, 5, 6, 7, 8, 9, 10
+```
+
+The configurations are evaluated using clustering quality metrics and the practical interpretability of the resulting booking segments.
+
+#### Agglomerative Clustering
+
+Different numbers of clusters and linkage configurations are investigated to identify suitable hierarchical clustering configurations.
+
+#### DBSCAN
+
+Different combinations of the following parameters are investigated:
+
+- `eps`: Maximum neighborhood distance.
+- `min_samples`: Minimum number of observations required to form a dense neighborhood.
+
+The configurations are evaluated based on clustering quality, number of discovered clusters, and percentage of noise observations.
+
+### Clustering Evaluation Metrics
+
+The clustering algorithms are evaluated using the following metrics:
+
+| Metric | Description | Preferred Result |
+|---|---|---|
+| Silhouette Score | Measures how similar bookings are to their own cluster compared with other clusters | Higher |
+| Davies-Bouldin Index | Measures cluster compactness and separation | Lower |
+| Noise Percentage | Percentage of bookings identified as noise | Lower |
+| Minimum Cluster Percentage | Percentage of bookings belonging to the smallest cluster | Avoid excessively small clusters |
+| Number of Clusters | Number of booking segments discovered | Meaningful and interpretable |
+| Inertia | Within-cluster sum of squared distances for K-Means | Used to assess compactness and the elbow pattern |
+
+Model selection considers both numerical evaluation metrics and the usefulness of the discovered booking segments.
+
+### Fair Model Comparison
+
+K-Means, Agglomerative Clustering, and DBSCAN are compared using a common dataset representation and consistent evaluation conditions.
+
+The comparison considers:
+
+- Cluster separation and compactness.
+- Number of discovered clusters.
+- Distribution of bookings across clusters.
+- Percentage of noise observations.
+- Interpretability of the resulting booking segments.
+- Suitability for assigning new bookings to existing segments.
+
+### Final Clustering Model
+
+The selected final clustering model is **K-Means with seven clusters**.
+
+The final model uses:
+
+```python
+KMeans(
+    n_clusters=7,
+    n_init=10,
+    random_state=42
+)
+```
+
+K-Means is selected because it provides a practical balance between clustering quality, meaningful booking segments, cluster sizes, and the ability to assign new bookings to existing clusters without retraining.
+
+The selected number of clusters is not based on the Silhouette Score alone. The practical interpretation and usefulness of the booking segments are also considered.
+
+#### Final K-Means Results
+
+| Metric | Result |
+|---|---:|
+| Number of bookings | 53,043 |
+| Number of processed features | 27 |
+| Number of clusters | 7 |
+| Silhouette Score | 0.5278 |
+| Davies-Bouldin Index | 1.1639 |
+| Noise Percentage | 0% |
+| Minimum Cluster Percentage | 5.6426% |
+
+### Cluster Profiling and Interpretation
+
+After selecting the final model, cluster profiling is performed to understand the characteristics of each booking segment.
+
+Each cluster is analyzed using:
+
+- Number and percentage of bookings.
+- Average booking lead time.
+- Average number of adults.
+- Average number of children and babies.
+- Average planned length of stay.
+- Dominant market segment.
+- Dominant customer type.
+- Dominant meal plan.
+- Dominant reserved room type.
+
+The resulting clusters identify different booking patterns, including online travel agency bookings, offline travel agency and tour operator bookings, direct bookings, different meal preferences, room preferences, and guest compositions.
+
+Descriptive segment names are assigned according to the dominant characteristics observed in each cluster.
+
+These profiles provide interpretable information about booking behavior that can support hotel marketing, customer segmentation, and business decision-making.
+
+### Additional Clustering Experiments
+
+Additional experiments are conducted to investigate the reliability and behavior of the selected clustering approach.
+
+#### Stability Analysis
+
+Clustering stability is investigated to determine whether the discovered booking segments remain consistent under different experimental conditions.
+
+#### Sensitivity Analysis
+
+Sensitivity analysis investigates how changes in clustering configurations affect cluster quality, cluster sizes, and booking assignments.
+
+#### Outlier Analysis
+
+Outlier analysis investigates the influence of unusual booking characteristics on clustering results.
+
+#### Feature Ablation
+
+Feature ablation experiments investigate the importance of the selected features by examining how removing features affects clustering quality.
+
+#### PCA Experiment
+
+Principal Component Analysis (PCA) is investigated as a dimensionality reduction technique.
+
+PCA is used to explore alternative representations of the processed clustering features and visualize the discovered booking segments in a lower-dimensional space.
+
+The final deployed K-Means model uses the original preprocessed feature representation.
+
+### Clustering Visualizations
+
+The clustering experiments generate visualizations to support model evaluation and interpretation, including:
+
+- Numerical feature correlation heatmaps.
+- Categorical feature association heatmaps.
+- K-Means elbow plots.
+- Silhouette Score comparisons.
+- Davies-Bouldin Index comparisons.
+- Hyperparameter tuning results.
+- Cluster size distributions.
+- PCA-based cluster visualizations.
+- Cluster profiling visualizations.
+- Clustering algorithm comparison plots.
+
+These visualizations help explain the differences between clustering algorithms and the characteristics of the selected booking segments.
+
+### Clustering Artifacts and Outputs
+
+The trained clustering models and preprocessing objects are saved using Joblib.
+
+Important generated artifacts include:
+
+| File | Description |
+|---|---|
+| `artifacts/kmeans.joblib` | Final trained K-Means model |
+| `artifacts/agglomerative.joblib` | Trained Agglomerative Clustering model |
+| `artifacts/dbscan.joblib` | Trained DBSCAN model |
+| `artifacts/preprocessor.joblib` | Fitted numerical scaling and categorical encoding transformer |
+| `artifacts/feature_config.joblib` | Selected features and missing-value configuration |
+| `artifacts/pca.joblib` | Saved PCA transformation |
+
+Important generated outputs include:
+
+| File | Description |
+|---|---|
+| `outputs/kmeans_full_clusters.csv` | K-Means cluster assignments |
+| `outputs/kmeans_tuning.csv` | K-Means hyperparameter comparison results |
+| `outputs/fair_comparison.csv` | Comparison of the clustering algorithms |
+| `outputs/*_pca.png` | PCA-based clustering visualizations |
+| `outputs/` | Additional clustering evaluation tables, profiles, and figures |
+
+### Clustering Conclusion
+
+The clustering task successfully identifies seven interpretable booking segments using K-Means clustering.
+
+The complete workflow includes dataset understanding, data cleaning, exploratory data analysis, feature selection, feature engineering, preprocessing, baseline experiments, hyperparameter tuning, clustering evaluation, model comparison, cluster profiling, additional experiments, and model saving.
+
+The selected model provides a practical representation of different hotel booking behaviors and supports the assignment of new bookings to existing segments using the saved preprocessing objects and trained K-Means model.
+
+All stages of Task C were completed jointly by Eman and Rana.
+
 
 ## Application (Streamlit)
 
