@@ -270,10 +270,6 @@ The clustering task aims to discover groups of hotel bookings with similar behav
 
 The objective is to identify meaningful booking segments based on booking lead time, guest composition, length of stay, market segment, customer type, meal plan, and reserved room type.
 
-Each record represents a booking rather than necessarily a unique customer.
-
-This task was completed jointly by Eman and Rana.
-
 ### Clustering: Run Instructions
 
 All clustering experiments are implemented in the clustering Jupyter Notebook located in `src/clustering/`.
