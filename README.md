@@ -445,8 +445,6 @@ The clustering algorithms are evaluated using the following metrics:
 | Number of Clusters | Number of booking segments discovered | Meaningful and interpretable |
 | Inertia | Within-cluster sum of squared distances for K-Means | Used to assess compactness and the elbow pattern |
 
-Model selection considers both numerical evaluation metrics and the usefulness of the discovered booking segments.
-
 ### Fair Model Comparison
 
 K-Means, Agglomerative Clustering, and DBSCAN are compared using a common dataset representation and consistent evaluation conditions.
@@ -457,7 +455,6 @@ The comparison considers:
 - Number of discovered clusters.
 - Distribution of bookings across clusters.
 - Percentage of noise observations.
-- Interpretability of the resulting booking segments.
 - Suitability for assigning new bookings to existing segments.
 
 ### Final Clustering Model
@@ -476,7 +473,6 @@ KMeans(
 
 K-Means is selected because it provides a practical balance between clustering quality, meaningful booking segments, cluster sizes, and the ability to assign new bookings to existing clusters without retraining.
 
-The selected number of clusters is not based on the Silhouette Score alone. The practical interpretation and usefulness of the booking segments are also considered.
 
 #### Final K-Means Results
 
@@ -515,10 +511,6 @@ These profiles provide interpretable information about booking behavior that can
 ### Additional Clustering Experiments
 
 Additional experiments are conducted to investigate the reliability and behavior of the selected clustering approach.
-
-#### Stability Analysis
-
-Clustering stability is investigated to determine whether the discovered booking segments remain consistent under different experimental conditions.
 
 #### Sensitivity Analysis
 
@@ -589,8 +581,6 @@ The clustering task successfully identifies seven interpretable booking segments
 The complete workflow includes dataset understanding, data cleaning, exploratory data analysis, feature selection, feature engineering, preprocessing, baseline experiments, hyperparameter tuning, clustering evaluation, model comparison, cluster profiling, additional experiments, and model saving.
 
 The selected model provides a practical representation of different hotel booking behaviors and supports the assignment of new bookings to existing segments using the saved preprocessing objects and trained K-Means model.
-
-All stages of Task C were completed jointly by Eman and Rana.
 
 
 ## Application (Streamlit)
