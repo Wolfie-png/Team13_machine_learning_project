@@ -308,7 +308,6 @@ The dataset sizes throughout the cleaning process are:
 | Dataset after duplicate removal | 53,428 |
 | Final cleaned clustering dataset | 53,043 |
 
-Duplicate removal is applied specifically to the clustering task because repeated observations may give certain booking patterns additional influence over distance-based clustering algorithms.
 
 ### Exploratory Data Analysis and Correlation Analysis
 
@@ -363,8 +362,6 @@ The excluded features include:
 - **High-cardinality or missing-value features:** Country, Agent, and Company.
 - **Calendar features:** ArrivalDateYear, ArrivalDateWeekNumber, ArrivalDateDayOfMonth, and other calendar information outside the selected feature set.
 - **Other excluded features:** ADR, DepositType, and DistributionChannel.
-
-ADR and cancellation outcomes are not used to construct the booking segments.
 
 ### Data Preprocessing
 
