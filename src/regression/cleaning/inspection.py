@@ -1,11 +1,14 @@
 
+from pathlib import Path
+
 import pandas as pd
 
 # ============================================================
 # 1. LOAD DATASET AND NORMALIZE MISSING VALUES
 # ============================================================
 
-df = pd.read_excel("dataset.csv.xlsx")
+dataset_path = Path(__file__).with_name("dataset.csv.xlsx")
+df = pd.read_excel(dataset_path)
 
 original_shape = df.shape
 
