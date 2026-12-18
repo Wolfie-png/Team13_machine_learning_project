@@ -1,3 +1,6 @@
+# 1. Prepare and split the dataset into training and testing sets.
+# 2. Define a reusable preprocessing pipeline that later models will fit.
+
 import pandas as pd
 import numpy as np
 
@@ -13,7 +16,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 # ============================================================
 
 def prepare_features(data):
-
+# copy the data to avoid modifying the original DataFrame 
     data = data.copy()
 
     # Agent is an identifier, not a numerical measurement.
@@ -26,7 +29,7 @@ def prepare_features(data):
         lambda value: str(int(value))
         if pd.notna(value) else np.nan
     )
-
+# feature engineering: create a new feature TotalNights by summing StaysInWeekendNights and StaysInWeekNights
     # Add TotalNights if it has not already been created.
     if "TotalNights" not in data.columns:
         data["TotalNights"] = (
