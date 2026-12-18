@@ -20,6 +20,7 @@ print("Original shape:", original_shape)
 # ============================================================
 
 # Remove leading and trailing spaces from text columns
+# text_cols holds the names of all columns with string-like data types.
 text_cols = df.select_dtypes(
     include=["object", "str", "string"]
 ).columns
@@ -142,7 +143,7 @@ if missing_target > 0:
         "\nRemoving rows with missing ADR because "
         "their target value is unknown."
     )
-    df = df.dropna(subset=["ADR"]).copy()
+    df = df.dropna(subset=["ADR"])
 
 # Do NOT automatically remove zero ADR or high ADR values.
 # They require investigation, not automatic deletion.
@@ -163,7 +164,7 @@ print(
 )
 
 print(
-    "Rows retained from duplicate groups:",
+    "Rows retained duplicate occurrences:",
     int(df.duplicated().sum())
 )
 
